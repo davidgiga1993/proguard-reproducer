@@ -1,0 +1,86 @@
+import proguard.gradle.ProGuardTask
+
+buildscript {
+	repositories {
+		mavenCentral()
+		google()
+	}
+
+	dependencies {
+		classpath 'com.guardsquare:proguard-gradle:7.8.2'
+	}
+}
+
+plugins {
+	id 'java'
+}
+
+group = 'org.devcore'
+
+repositories {
+	mavenCentral()
+
+	maven {
+		name = "dev-core-pub"
+		url = "https://dev-core.org/maven-repo-pub/"
+	}
+}
+
+tasks.register('fatJar', Jar) {
+	dependsOn configurations.runtimeClasspath
+
+	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+	archiveBaseName = project.name + '-debug'
+	from {
+		configurations.runtimeClasspath.collect {
+			if (it.isDirectory())
+				return it
+			return zipTree(it)
+		}
+	}
+	with jar
+}
+
+
+tasks.register('proguard', ProGuardTask) {
+	group = 'build'
+	dependsOn tasks.fatJar
+	def proguardFiles = ['proguard-rules.pro']
+	configuration proguardFiles
+	injars "build/libs/${project.name}-debug.jar"
+	outjars "${layout.buildDirectory.get()}/libs/${project.name}-obfuscated.jar"
+
+	def libJars;
+	if (JavaVersion.current().isJava8()) {
+		libJars = System.getProperty("java.home") + '/lib/rt.jar'
+	} else {
+		libJars = System.getProperty("java.home") + "/jmods"
+	}
+	libraryjars libJars
+	printmapping 'build/mapping.txt'
+	printusage 'build/usage.txt'
+	printseeds 'build/seeds.txt'
+}
+
+dependencies {
+	implementation libs.libgdx
+	implementation(libs.libgdx.backend.lwjgl) {
+		// Exclude since we're using our own build of libgdx
+		exclude group: "com.badlogicgames.gdx", module: "gdx"
+	}
+	implementation(libs.libgdx.gdx.platform) {
+		artifact {
+			classifier = "natives-desktop"
+		}
+	}
+	implementation(libs.libgdx.freetype.platform) {
+		artifact {
+			classifier = "natives-desktop"
+		}
+	}
+	implementation libs.libgdx.backend.lwjgl.angle
+}
+
+test {
+	useJUnitPlatform()
+}

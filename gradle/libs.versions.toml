@@ -1,0 +1,17 @@
+[versions]
+
+libgdx = "1.13.5"
+libgdxCustom = "1.13.5-C"
+lwjglVersion = "3.3.3"
+
+[libraries]
+libgdx = { module = "org.devcore.gdx:gdx", version.ref = "libgdxCustom" }
+libgdx-tools = { module = "com.badlogicgames.gdx:gdx-tools", version.ref = "libgdx" } # Texture packaging (build tooling)
+libgdx-gdx-platform = { module = "com.badlogicgames.gdx:gdx-platform", version.ref = "libgdx" }
+libgdx-backend-android = { module = "org.devcore.gdx:gdx-backend-android", version.ref = "libgdxCustom" } # Android
+libgdx-backend-lwjgl = { module = "org.devcore.gdx:gdx-backend-lwjgl3", version.ref = "libgdxCustom" } # Desktop
+libgdx-backend-lwjgl-angle = { module = "org.devcore.gdx:gdx-lwjgl3-angle", version.ref = "libgdxCustom" } # Desktop
+libgdx-freetype = { module = "com.badlogicgames.gdx:gdx-freetype", version.ref = "libgdx" }
+libgdx-freetype-platform = { module = "org.devcore.gdx:gdx-freetype-platform", version.ref = "libgdxCustom" }
+libgdx-backend-robovm-angle = { module = "org.devcore.gdx:gdx-backend-robovm-metalangle", version = "1.12.2-A" } # iOS - Downgrade for now due to https://github.com/libgdx/libgdx/issues/7649
+lwjgl-tinyfd = { module = "org.lwjgl:lwjgl-tinyfd", version.ref = "lwjglVersion" } # Desktop dialogs
